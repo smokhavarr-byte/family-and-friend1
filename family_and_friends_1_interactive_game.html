@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Family & Friends 1 - Online Class League & Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(145deg, #eef2ff 0%, #fef9c3 52%, #fce7f3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-3d {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
+    }
+    .card-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(14, 165, 233, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .audio-pulse {
+      animation: pulseRing 2s infinite;
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: fall 2s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-11/12 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-center text-xs sm:text-sm font-extrabold card-pop"></div>
+
+  <!-- Player Registration / Profile Modal -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-400 card-pop text-center">
+      <div class="text-5xl mb-2">🏆🎯</div>
+      <h1 class="text-xl sm:text-2xl font-black text-indigo-800 mb-1">Family & Friends 1 League</h1>
+      <p id="welcome-target-hint" class="text-xs text-slate-600 mb-4 font-bold">Enter your name and pick an avatar to join the live Leaderboard!</p>
+
+      <div class="space-y-3 mb-4 text-left">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Your Name / Nickname:</label>
+          <input id="player-name-input" type="text" maxlength="24" placeholder="e.g. Alex Smith" class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-sm font-bold bg-indigo-50/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Class / Team (Optional):</label>
+          <input id="player-class-input" type="text" maxlength="16" placeholder="e.g. Class 1A" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold bg-slate-50" />
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <p class="text-xs font-extrabold text-slate-600 mb-2">Choose Your Avatar:</p>
+        <div id="avatar-picker" class="flex flex-wrap justify-center gap-2">
+          <button type="button" data-avatar="🦁" class="avatar-btn text-2xl p-2 rounded-2xl bg-amber-100 ring-2 ring-amber-500">🦁</button>
+          <button type="button" data-avatar="🦄" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🦄</button>
+          <button type="button" data-avatar="🐼" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🐼</button>
+          <button type="button" data-avatar="🦊" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🦊</button>
+          <button type="button" data-avatar="🐯" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🐯</button>
+          <button type="button" data-avatar="🐸" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🐸</button>
+          <button type="button" data-avatar="🚀" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">🚀</button>
+          <button type="button" data-avatar="👑" class="avatar-btn text-2xl p-2 rounded-2xl bg-slate-100">👑</button>
+        </div>
+      </div>
+
+      <button id="start-game-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-base btn-3d">
+        Start & Join Leaderboard 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Competitive HUD Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-indigo-100">
+    <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <!-- Player Profile -->
+      <button id="edit-profile-btn" class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-2xl border border-indigo-200 transition">
+        <span id="header-avatar" class="text-2xl">🦁</span>
+        <div class="text-left">
+          <div id="header-name" class="text-xs font-black text-indigo-950 leading-tight max-w-[100px] truncate">Player</div>
+          <div id="header-rank-badge" class="text-[10px] text-indigo-600 font-extrabold">Rank: —</div>
+        </div>
+      </button>
+
+      <!-- Live Score, Streak & Leaderboard Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div id="streak-pill" class="bg-orange-100 border border-orange-300 px-2.5 py-1.5 rounded-2xl flex items-center gap-1" title="Correct Answer Streak">
+          <span class="text-base">🔥</span>
+          <div>
+            <div class="text-[9px] text-orange-700 font-bold leading-none">STREAK</div>
+            <div id="header-streak" class="text-xs sm:text-sm font-black text-orange-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <div class="bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+          <span class="text-base">⭐</span>
+          <div>
+            <div class="text-[9px] text-amber-800 font-bold leading-none">SCORE</div>
+            <div id="header-score" class="text-xs sm:text-sm font-black text-amber-950 leading-tight">0</div>
+          </div>
+        </div>
+
+        <button onclick="openLeaderboard()" class="bg-gradient-to-r from-amber-500 to-orange-600 text-white px-3 py-2 rounded-2xl text-xs font-black flex items-center gap-1 btn-3d">
+          <span>🏆</span>
+          <span class="hidden sm:inline">Leaderboard</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-3 pt-4">
+
+    <!-- =========================================================
+         VIEW 1: UNIT DIRECTORY
+         ========================================================= -->
+    <section id="view-home" class="app-view space-y-4">
+      <!-- Live Rank Status Banner -->
+      <div id="rank-motivation-banner" class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-4 text-white shadow-lg flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">LIVE CLASS CHALLENGE</div>
+          <h2 id="motivation-title" class="text-base sm:text-lg font-black">Ready to collect stars & win?</h2>
+          <p id="motivation-sub" class="text-xs text-indigo-100 mt-0.5">Pick a unit below or enter the Grand Challenge!</p>
+        </div>
+        <button onclick="openLeaderboard()" class="bg-white text-indigo-800 px-3.5 py-2.5 rounded-2xl text-xs font-black shrink-0 btn-3d">
+          Rankings 🏆
+        </button>
+      </div>
+
+      <!-- Grand Challenge & Beyond the Book Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">🗺️</div>
+            <div>
+              <h3 class="font-black text-sm text-slate-800">Grand Challenge (All Units)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Starter – Unit 12 Mix + Full-Book Hangman + Wordless Story</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openLesson('all')" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs btn-3d">
+              Play All Units 🚀
+            </button>
+            <button onclick="copyLessonLink('all')" class="px-3 py-2.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold" title="Copy direct link">
+              🔗 Link
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-teal-300 flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-2xl flex items-center justify-center shrink-0">🌟</div>
+            <div>
+              <h3 class="font-black text-sm text-slate-800">Beyond the Book (Everyday English)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Daily phrases & extra words + Audio-only listening</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openLesson('extra')" class="flex-1 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs btn-3d">
+              Play Extra Mode ✨
+            </button>
+            <button onclick="copyLessonLink('extra')" class="px-3 py-2.5 rounded-2xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold" title="Copy direct link">
+              🔗 Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual Units Grid -->
+      <div class="flex items-center justify-between pt-1">
+        <h3 class="text-sm font-black text-slate-700">📚 Choose a Unit (Each unit has its own games & shareable link):</h3>
+      </div>
+      <div id="lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: DEDICATED UNIT HUB
+         ========================================================= -->
+    <section id="view-lesson" class="app-view hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-indigo-100 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="goHome()" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1">
+            <span>⬅️</span>
+            <span>All Units</span>
+          </button>
+
+          <button id="copy-current-unit-btn" onclick="copyCurrentLessonLink()" class="px-3.5 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-black flex items-center gap-1.5">
+            <span>🔗</span>
+            <span>Copy Unit Link</span>
+          </button>
+        </div>
+
+        <div id="lesson-hero-card" class="rounded-2xl p-4 text-white bg-gradient-to-r from-indigo-600 to-blue-600 flex items-center justify-between">
+          <div>
+            <div id="lesson-badge" class="text-[11px] font-bold bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">Unit</div>
+            <h2 id="lesson-title" class="text-lg sm:text-xl font-black">Lesson Title</h2>
+            <p id="lesson-subtitle" class="text-xs text-white/90 mt-0.5">Topic</p>
+          </div>
+          <div class="text-center bg-white/15 px-3 py-2 rounded-2xl shrink-0">
+            <div class="text-[10px] font-bold">MY UNIT SCORE</div>
+            <div id="lesson-my-score" class="text-lg font-black">0 ⭐</div>
+          </div>
+        </div>
+
+        <!-- 3 Activities Inside Each Unit -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+          <button onclick="switchLessonActivity('game')" id="act-tab-game" class="py-2.5 px-2 rounded-xl text-xs font-black bg-white text-indigo-700 shadow-sm transition">
+            🎮 Unit Game
+          </button>
+          <button onclick="switchLessonActivity('hangman')" id="act-tab-hangman" class="py-2.5 px-2 rounded-xl text-xs font-black text-slate-600 transition">
+            🔤 Spelling / Hangman
+          </button>
+          <button onclick="switchLessonActivity('listening')" id="act-tab-listening" class="py-2.5 px-2 rounded-xl text-xs font-black text-slate-600 transition">
+            🎧 Pure Listening
+          </button>
+        </div>
+      </div>
+
+      <!-- Activity 1: Unit Quiz Game -->
+      <div id="activity-game" class="lesson-activity bg-white rounded-3xl p-5 shadow-md border-2 border-indigo-100 card-pop"></div>
+
+      <!-- Activity 2: Spelling & Hangman -->
+      <div id="activity-hangman" class="lesson-activity hidden bg-white rounded-3xl p-5 shadow-md border-2 border-rose-200 card-pop"></div>
+
+      <!-- Activity 3: Pure Audio Listening (NO English text transcripts!) -->
+      <div id="activity-listening" class="lesson-activity hidden space-y-4 card-pop"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: LIVE LEADERBOARD
+         ========================================================= -->
+    <section id="view-leaderboard" class="app-view hidden space-y-4">
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 rounded-3xl p-5 text-white shadow-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-black">🏆 Class Leaderboard</h2>
+            <p class="text-xs text-amber-100 mt-0.5">Live rankings — beat your classmates' high scores!</p>
+          </div>
+          <button onclick="goHome()" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-2xl text-xs font-black">
+            ⬅️ Back
+          </button>
+        </div>
+
+        <div class="mt-4">
+          <label class="block text-[11px] font-bold text-amber-100 mb-1">Filter Rankings By:</label>
+          <select id="lb-filter-select" onchange="renderLeaderboard()" class="w-full px-3.5 py-2.5 rounded-2xl bg-white text-slate-800 font-black text-xs sm:text-sm focus:outline-none shadow">
+            <option value="total">🌟 Overall Book Score (All Units Combined)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Next Rival Box -->
+      <div id="lb-rival-box" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 text-center text-xs font-extrabold text-indigo-900"></div>
+
+      <!-- Top 3 Podium -->
+      <div id="lb-podium" class="grid grid-cols-3 gap-2 items-end pt-2"></div>
+
+      <!-- Full Rankings List -->
+      <div class="bg-white rounded-3xl p-4 shadow-md border border-amber-200 space-y-2" id="lb-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 py-1.5 px-2">
+      <button onclick="goHome()" id="bnav-home" class="flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 font-black">
+        <span class="text-xl">📚</span>
+        <span class="text-[11px]">Units</span>
+      </button>
+      <button onclick="openLesson('all')" id="bnav-all" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold">
+        <span class="text-xl">🗺️</span>
+        <span class="text-[11px]">All Units</span>
+      </button>
+      <button onclick="openLeaderboard()" id="bnav-lb" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold">
+        <span class="text-xl">🏆</span>
+        <span class="text-[11px]">Leaderboard</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PURE ENGLISH CURRICULUM DATA (Starter to Unit 12 + Grand + Extra)
+    //    - Zero Persian text anywhere
+    //    - Zero English text transcripts displayed in Listening sections
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'starter',
+        param: 'starter',
+        title: 'Starter: Hello!',
+        subtitle: 'Greetings, Numbers 1–10, Days & Rainbow Colors',
+        icon: '🌈',
+        color: 'from-pink-500 to-rose-600',
+        quiz: [
+          { q: 'How are you?', hint: 'Polite greeting answer', emoji: '👋', options: ["I'm fine, thank you.", "It's a ruler.", "Yes, they are.", "I'm a pilot."], ans: 0 },
+          { q: 'What color is the sun? 🟡', hint: 'Color of a banana', emoji: '🟡', options: ['purple', 'yellow', 'blue', 'green'], ans: 1 },
+          { q: 'Four + Five = ?', hint: 'Number after eight', emoji: '9️⃣', options: ['seven', 'eight', 'nine', 'ten'], ans: 2 },
+          { q: 'Sunday, Monday, _____ , Wednesday', hint: 'Day after Monday', emoji: '📅', options: ['Friday', 'Tuesday', 'Saturday', 'Thursday'], ans: 1 },
+          { q: 'How old are you? 🎂', hint: 'Billy is 2 years old', emoji: '🎂', options: ["I'm two.", "My name's Rosy.", "It's red.", "Goodbye!"], ans: 0 }
+        ],
+        words: [
+          { word: 'RAINBOW', clue: 'Seven colors in the sky after rain', emoji: '🌈' },
+          { word: 'SUNDAY', clue: 'First day of the week on the calendar', emoji: '📅' },
+          { word: 'PURPLE', clue: 'Mix red and blue paint', emoji: '🟣' },
+          { word: 'EIGHT', clue: 'Five plus three', emoji: '8️⃣' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen to the conversation: How old is the girl?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Hello! What's your name?" },
+              { speaker: 'B', pitch: 0.9, line: "My name's Sara. I'm seven." }
+            ],
+            options: ['6️⃣ Six', '7️⃣ Seven', '9️⃣ Nine'],
+            ans: 1
+          },
+          {
+            prompt: 'Listen carefully and tap the right color:',
+            dialogue: [
+              { speaker: 'A', pitch: 1.1, line: "Look! My favorite color is green." }
+            ],
+            options: ['🟢', '🟠', '🩷'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u1',
+        param: '1',
+        title: "Unit 1: What's this?",
+        subtitle: "School things & What's this? / It's a...",
+        icon: '🎒',
+        color: 'from-blue-500 to-indigo-600',
+        quiz: [
+          { q: "What's this? 📏", hint: 'Used to draw straight lines', emoji: '📏', options: ["It's a ruler.", "It's an eraser.", "It's a door.", "It's a window."], ans: 0 },
+          { q: "It's _____ eraser. 🧼", hint: 'Use a or an before a, e, i, o, u', emoji: '🧼', options: ['a', 'an', 'two', 'are'], ans: 1 },
+          { q: "Open the _____! 📖", hint: 'You read stories in it', emoji: '📖', options: ['pencil', 'book', 'pen', 'eraser'], ans: 1 },
+          { q: "What's this? 🎒", hint: 'You carry school things in it', emoji: '🎒', options: ["It's a bookcase.", "It's a bag.", "It's a folder.", "It's a window."], ans: 1 },
+          { q: "Close the _____. 🚪", hint: 'You walk through it into the classroom', emoji: '🚪', options: ['door', 'pencil', 'ruler', 'pen'], ans: 0 }
+        ],
+        words: [
+          { word: 'ERASER', clue: 'Rubs out pencil marks', emoji: '🧼' },
+          { word: 'RULER', clue: 'Long tool for measuring', emoji: '📏' },
+          { word: 'BOOKCASE', clue: 'Shelf for many books', emoji: '📚' },
+          { word: 'WINDOW', clue: 'Look outside through glass', emoji: '🪟' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen to Speaker A & B: Which school thing is it?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "What's this?" },
+              { speaker: 'B', pitch: 0.9, line: "It's an eraser." }
+            ],
+            options: ['🧼', '📏', '🖊️'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: What color is the pencil?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "This is my red pencil. And this is my blue folder." }
+            ],
+            options: ['🔵', '🔴', '🟡'],
+            ans: 1
+          }
+        ]
+      },
+      {
+        id: 'u2',
+        param: '2',
+        title: 'Unit 2: Playtime!',
+        subtitle: 'Toys, my/your & Is this your...?',
+        icon: '🧸',
+        color: 'from-amber-500 to-orange-600',
+        quiz: [
+          { q: 'Is this your teddy bear? 🧸 (Yes)', hint: 'Short positive answer', emoji: '🧸', options: ['Yes, it is.', "No, it isn't.", 'Yes, they are.', 'My name is Tim.'], ans: 0 },
+          { q: 'This is my big red _____. 🪁', hint: 'Flies high in the wind', emoji: '🪁', options: ['bike', 'kite', 'train', 'scooter'], ans: 1 },
+          { q: 'This is _____ doll. (belonging to you)', hint: 'my or your?', emoji: '🪆', options: ['my', 'your', 'it', 'a'], ans: 1 },
+          { q: 'Is this your ball? 🚗 (No)', hint: 'Short negative answer', emoji: '🚗', options: ['Yes, it is.', "No, it isn't.", "No, they aren't.", "I'm fine."], ans: 1 },
+          { q: 'I ride my blue _____. 🚲', hint: 'Has two wheels and pedals', emoji: '🚲', options: ['puzzle', 'bike', 'doll', 'game'], ans: 1 }
+        ],
+        words: [
+          { word: 'TEDDY', clue: 'Soft brown toy bear', emoji: '🧸' },
+          { word: 'SCOOTER', clue: 'Stand on it and push with one foot', emoji: '🛴' },
+          { word: 'PUZZLE', clue: 'Fit the pieces together', emoji: '🧩' },
+          { word: 'TRAIN', clue: 'Toy with cars on a track', emoji: '🚂' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen to the dialogue: What is the object?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.9, line: "Is this your teddy bear?" },
+              { speaker: 'B', pitch: 1.25, line: "No, it isn't. This is my pencil case." }
+            ],
+            options: ['🧸', '🖊️ Pencil case', '⚽'],
+            ans: 1
+          },
+          {
+            prompt: 'Listen: What is the speaker’s favorite toy?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.2, line: "My favorite toy is my green train!" }
+            ],
+            options: ['🚂', '🚲', '🪆'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u3',
+        param: '3',
+        title: 'Unit 3: This is my nose!',
+        subtitle: 'My body & This is / These are',
+        icon: '👃',
+        color: 'from-emerald-500 to-teal-600',
+        quiz: [
+          { q: '_____ my nose. 👃', hint: 'Singular: one nose', emoji: '👃', options: ['These are', 'This is', 'They are', 'Are these'], ans: 1 },
+          { q: '_____ my arms. 💪', hint: 'Plural: two arms', emoji: '💪', options: ['This is', 'These are', 'It is', 'Is this'], ans: 1 },
+          { q: 'Ten _____ on my hands. 🖐️', hint: 'Five on each hand', emoji: '🖐️', options: ['ears', 'fingers', 'noses', 'shoulders'], ans: 1 },
+          { q: 'Two _____, one nose, all on my face. 👀', hint: 'You see with them', emoji: '👀', options: ['eyes', 'legs', 'arms', 'hands'], ans: 0 },
+          { q: 'One leg, two _____. 🦵', hint: 'Plural form of leg', emoji: '🦵', options: ['leg', 'legs', 'face', 'nose'], ans: 1 }
+        ],
+        words: [
+          { word: 'SHOULDERS', clue: 'Between your neck and arms', emoji: '🤷' },
+          { word: 'FINGERS', clue: 'Ten of them on your hands', emoji: '🖐️' },
+          { word: 'EYEBROWS', clue: 'Above your eyes', emoji: '🤨' },
+          { word: 'EARS', clue: 'You listen with them', emoji: '👂' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Which body parts are mentioned?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "These are my ears, and this is my nose." }
+            ],
+            options: ['👂 + 👃', '🦵 + 🖐️', '👀 + 💪'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: Which animal is described?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.95, line: "It is brown. It has four legs and a long tail. It's a lion!" }
+            ],
+            options: ['🐐', '🦁', '🐦'],
+            ans: 1
+          }
+        ]
+      },
+      {
+        id: 'u4',
+        param: '4',
+        title: "Unit 4: He's a hero!",
+        subtitle: "Jobs & He's / She's / Is he/she...?",
+        icon: '🚒',
+        color: 'from-red-500 to-rose-600',
+        quiz: [
+          { q: '_____ a firefighter. 👨‍🚒', hint: 'For a boy or man', emoji: '👨‍🚒', options: ["She's", "He's", "It's", "They're"], ans: 1 },
+          { q: 'Is she a teacher? 👩‍🏫 (Yes)', hint: 'Short answer for a woman', emoji: '👩‍🏫', options: ['Yes, he is.', 'Yes, she is.', "No, she isn't.", 'Yes, it is.'], ans: 1 },
+          { q: 'He works at the zoo with animals. 🦁', hint: 'Takes care of zoo animals', emoji: '🦁', options: ['pilot', 'zookeeper', 'mailman', 'cook'], ans: 1 },
+          { q: 'She flies a plane in the sky. ✈️', hint: 'Flies airplanes', emoji: '✈️', options: ['farmer', 'pilot', 'student', 'doctor'], ans: 1 },
+          { q: 'Is he a doctor? 👮‍♂️ (No)', hint: 'Short negative answer for a man', emoji: '👮‍♂️', options: ["No, he isn't.", "No, she isn't.", "Yes, he is.", "No, it isn't."], ans: 0 }
+        ],
+        words: [
+          { word: 'FIREFIGHTER', clue: 'Puts out fires and saves people', emoji: '🚒' },
+          { word: 'ZOOKEEPER', clue: 'Feeds lions and monkeys at the zoo', emoji: '🦁' },
+          { word: 'MAILMAN', clue: 'Brings letters to your house', emoji: '📮' },
+          { word: 'FARMER', clue: 'Grows food and keeps animals', emoji: '🧑‍🌾' }
+        ],
+        listening: [
+          {
+            prompt: "Listen to the dialogue: What is Dad's job?",
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Is your dad a doctor?" },
+              { speaker: 'B', pitch: 0.9, line: "No, he isn't. He's a firefighter!" }
+            ],
+            options: ['🩺', '🚒', '✈️'],
+            ans: 1
+          },
+          {
+            prompt: "Listen: What is Mom's job?",
+            dialogue: [
+              { speaker: 'A', pitch: 1.2, line: "This is my mom. She's a nurse." }
+            ],
+            options: ['👩‍⚕️', '👩‍🏫', '👩‍🍳'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u5',
+        param: '5',
+        title: "Unit 5: Where's the ball?",
+        subtitle: 'The park & Prepositions: in / on / under',
+        icon: '🛝',
+        color: 'from-cyan-500 to-blue-600',
+        quiz: [
+          { q: "Where's the ball? ⚽🥅 (inside)", hint: 'Inside the net', emoji: '🥅', options: ['on the goal', 'in the goal', 'under the goal', 'at the goal'], ans: 1 },
+          { q: 'The cat is _____ the tree. 🌳🐈', hint: 'Below the branches', emoji: '🌳', options: ['in', 'on', 'under', 'up'], ans: 2 },
+          { q: 'The doll is _____ the slide. 🛝', hint: 'On top of the slide', emoji: '🛝', options: ['on', 'in', 'under', 'two'], ans: 0 },
+          { q: 'We swim in the _____. 🏊', hint: 'Full of cool water', emoji: '🏊', options: ['seesaw', 'pool', 'swing', 'frisbee'], ans: 1 },
+          { q: 'Eat a cold _____ at the park! 🍦', hint: 'Sweet summer treat', emoji: '🍦', options: ['ice cream', 'armbands', 'goal', 'tree'], ans: 0 }
+        ],
+        words: [
+          { word: 'SEESAW', clue: 'Goes up and down with two kids', emoji: '🎢' },
+          { word: 'FRISBEE', clue: 'Round flying disc you throw', emoji: '🥏' },
+          { word: 'SLIDE', clue: 'Climb up and slide down', emoji: '🛝' },
+          { word: 'SWING', clue: 'Sit and swing back and forth', emoji: '🪢' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Where is the ball?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.9, line: "Where's the ball? Is it under the seesaw?" },
+              { speaker: 'B', pitch: 1.25, line: "No, it isn't. Look! It's on the slide!" }
+            ],
+            options: ['Under the seesaw', 'On the slide 🛝', 'In the pool 🏊'],
+            ans: 1
+          },
+          {
+            prompt: 'Listen: Where is the kite?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "The kite is under the swing." }
+            ],
+            options: ['Under the swing 🪢', 'In the tree 🌳', 'In the goal 🥅'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u6',
+        param: '6',
+        title: "Unit 6: Billy's teddy bear!",
+        subtitle: "My family & Possessive 's",
+        icon: '👨‍👩‍👧‍👦',
+        color: 'from-purple-500 to-indigo-600',
+        quiz: [
+          { q: "This is _____ book. (belongs to Mom)", hint: "Add 's to Mom", emoji: '📕', options: ["Mom's", "Mom", "Moms", "she"], ans: 0 },
+          { q: "My mom's mom is my _____. 👵", hint: 'Grandmother', emoji: '👵', options: ['aunt', 'grandma', 'sister', 'cousin'], ans: 1 },
+          { q: "My dad's brother is my _____. 👨", hint: 'Brother of mom or dad', emoji: '👨', options: ['uncle', 'grandpa', 'brother', 'aunt'], ans: 0 },
+          { q: "It's _____ hat. (belongs to Grandpa)", hint: "Possessive 's", emoji: '🎩', options: ["Grandpa", "Grandpa's", "he's", "your"], ans: 1 },
+          { q: "My aunt's child is my _____. 🧒", hint: 'Family member your age', emoji: '🧒', options: ['cousin', 'dad', 'mom', 'grandma'], ans: 0 }
+        ],
+        words: [
+          { word: 'GRANDMA', clue: 'Your mom or dad’s mother', emoji: '👵' },
+          { word: 'COUSIN', clue: 'Your aunt and uncle’s child', emoji: '🧒' },
+          { word: 'BROTHER', clue: 'A boy in your family', emoji: '👦' },
+          { word: 'UNCLE', clue: 'Your mom or dad’s brother', emoji: '👨' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Whose umbrella is it?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Look! This is Billy's teddy bear, and this is Mom's umbrella." }
+            ],
+            options: ["Mom's ☂️", "Billy's 🧸", "Grandpa's 🎩"],
+            ans: 0
+          },
+          {
+            prompt: "Listen: Where is Grandpa's hat?",
+            dialogue: [
+              { speaker: 'A', pitch: 0.9, line: "Oh no! Where's Grandpa's hat?" },
+              { speaker: 'B', pitch: 1.25, line: "It's in the tree!" }
+            ],
+            options: ['On the swing', 'In the tree 🌳', 'In the bag 🎒'],
+            ans: 1
+          }
+        ]
+      },
+      {
+        id: 'u7',
+        param: '7',
+        title: 'Unit 7: Are these his pants?',
+        subtitle: 'My clothes, his/her & Are these...?',
+        icon: '👕',
+        color: 'from-fuchsia-500 to-pink-600',
+        quiz: [
+          { q: 'Are these her socks? 🧦 (Yes)', hint: 'Plural short positive answer', emoji: '🧦', options: ['Yes, they are.', 'Yes, it is.', "No, they aren't.", "Yes, she is."], ans: 0 },
+          { q: 'This is _____ dress. (girl)', hint: 'his or her?', emoji: '👗', options: ['his', 'her', 'he', 'they'], ans: 1 },
+          { q: 'Are these _____ shorts? (boy)', hint: 'his or her?', emoji: '🩳', options: ['her', 'his', 'she', 'it'], ans: 1 },
+          { q: 'I put on my _____ on my feet. 👟', hint: 'Worn over socks', emoji: '👟', options: ['hat', 'shoes', 'coat', 'T-shirt'], ans: 1 },
+          { q: 'Are these his pants? 👖 (No)', hint: 'Plural short negative answer', emoji: '👖', options: ["No, they aren't.", "No, it isn't.", "Yes, they are.", "No, he isn't."], ans: 0 }
+        ],
+        words: [
+          { word: 'TRACKSUIT', clue: 'Warm top and pants for sports', emoji: '🧥' },
+          { word: 'SWEATER', clue: 'Warm knitted top for cold days', emoji: '🧶' },
+          { word: 'SHORTS', clue: 'Short pants for sunny days', emoji: '🩳' },
+          { word: 'SOCKS', clue: 'Put these on before shoes', emoji: '🧦' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen to the dialogue: Which clothes are they?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Are these his pants?" },
+              { speaker: 'B', pitch: 0.9, line: "No, they aren't. They're my shorts!" }
+            ],
+            options: ['👖 Pants', '🩳 Shorts', '🧦 Socks'],
+            ans: 1
+          },
+          {
+            prompt: 'Listen: What color is the coat?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "What color is this coat? — It's red." }
+            ],
+            options: ['🔴', '🩷', '🟢'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u8',
+        param: '8',
+        title: "Unit 8: Where's Grandma?",
+        subtitle: "My house & Where's / Where are",
+        icon: '🏠',
+        color: 'from-orange-500 to-amber-600',
+        quiz: [
+          { q: 'Is she in the kitchen? 🍳 (Yes)', hint: 'Short answer for Grandma', emoji: '🍳', options: ['Yes, she is.', 'Yes, he is.', 'Yes, they are.', "No, he isn't."], ans: 0 },
+          { q: '_____ Dad and Billy? 🏠', hint: 'Plural question for two people', emoji: '🏠', options: ["Where's", "Where are", "Is she", "What's"], ans: 1 },
+          { q: 'We sleep in the _____. 🛏️', hint: 'Room with a bed', emoji: '🛏️', options: ['bathroom', 'bedroom', 'kitchen', 'yard'], ans: 1 },
+          { q: 'Go _____ to the bedrooms! ⬆️', hint: 'Up the stairs', emoji: '⬆️', options: ['downstairs', 'upstairs', 'front door', 'garden'], ans: 1 },
+          { q: 'They _____ in the dining room. 🍽️', hint: 'Plural verb for They', emoji: '🍽️', options: ['is', 'are', 'am', 'has'], ans: 1 }
+        ],
+        words: [
+          { word: 'KITCHEN', clue: 'Room where we cook food', emoji: '🍳' },
+          { word: 'BATHROOM', clue: 'Room where we wash hands and face', emoji: '🛁' },
+          { word: 'UPSTAIRS', clue: 'Top floor of a house', emoji: '⬆️' },
+          { word: 'APARTMENT', clue: 'A home in a tall building', emoji: '🏢' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Where are Grandma and Dad?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Is Grandma in the kitchen?" },
+              { speaker: 'B', pitch: 0.9, line: "No, she isn't. Grandma and Dad are in the dining room!" }
+            ],
+            options: ['🍽️ Dining room', '🍳 Kitchen', '🌳 Yard'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: Where are the bedrooms?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "Where are the bedrooms? — They're upstairs." }
+            ],
+            options: ['⬆️ Upstairs', '⬇️ Downstairs'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u9',
+        param: '9',
+        title: 'Unit 9: Lunchtime!',
+        subtitle: "My lunchbox & I have / I don't have",
+        icon: '🥪',
+        color: 'from-lime-500 to-green-600',
+        quiz: [
+          { q: 'I _____ two sandwiches. 🥪🥪', hint: 'Positive possession', emoji: '🥪', options: ['have', 'has', 'is', 'am'], ans: 0 },
+          { q: 'I _____ have my lunchbox. 😢', hint: 'Negative with I', emoji: '🍱', options: ["don't", "doesn't", "isn't", "aren't"], ans: 0 },
+          { q: 'I have _____ orange and _____ pear. 🍊🍐', hint: 'an + vowel, a + consonant', emoji: '🍊', options: ['an / a', 'a / an', 'a / a', 'an / an'], ans: 0 },
+          { q: 'Small red fruits in pairs: _____ 🍒', hint: 'Sweet red fruit', emoji: '🍒', options: ['pineapple', 'cherries', 'tomato', 'cookie'], ans: 1 },
+          { q: 'Yellow tropical fruit: _____ 🍍', hint: 'Spiky outside, sweet inside', emoji: '🍍', options: ['banana', 'pineapple', 'grapes', 'apple'], ans: 1 }
+        ],
+        words: [
+          { word: 'SANDWICH', clue: 'Two slices of bread with cheese or meat', emoji: '🥪' },
+          { word: 'PINEAPPLE', clue: 'Large yellow fruit with spiky skin', emoji: '🍍' },
+          { word: 'LUNCHBOX', clue: 'Box for carrying school lunch', emoji: '🍱' },
+          { word: 'CHERRIES', clue: 'Little red fruits with stems', emoji: '🍒' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Which fruit does Speaker B choose?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.9, line: "I have an apple and a banana. Choose one." },
+              { speaker: 'B', pitch: 1.25, line: "Thanks. The apple, please!" }
+            ],
+            options: ['🍎', '🍌', '🍐'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: Which item is NOT in the lunchbox?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "In my lunchbox, I have a sandwich and an orange. I don't have a cookie." }
+            ],
+            options: ['🥪', '🍊', '🍪'],
+            ans: 2
+          }
+        ]
+      },
+      {
+        id: 'u10',
+        param: '10',
+        title: 'Unit 10: A new friend!',
+        subtitle: "My friends, Shapes & has / doesn't have",
+        icon: '💇‍♀️',
+        color: 'from-violet-500 to-purple-600',
+        quiz: [
+          { q: 'She _____ curly hair. 👩‍🦱', hint: 'He / She / It + has', emoji: '👩‍🦱', options: ['have', 'has', "don't have", 'are'], ans: 1 },
+          { q: 'He _____ have blue eyes. 👁️', hint: 'Negative for He / She / It', emoji: '👁️', options: ["doesn't", "don't", "isn't", "aren't"], ans: 0 },
+          { q: 'It has three sides: 1, 2, 3! 🔺', hint: '3-sided shape', emoji: '🔺', options: ['square', 'circle', 'triangle', 'diamond'], ans: 2 },
+          { q: "It doesn't have sides. It's round! ⚪", hint: 'Round shape like a ball', emoji: '⚪', options: ['rectangle', 'circle', 'square', 'triangle'], ans: 1 },
+          { q: 'It has four sides. They are all the same! 🟧', hint: '4 equal sides', emoji: '🟧', options: ['square', 'circle', 'triangle', 'diamond'], ans: 0 }
+        ],
+        words: [
+          { word: 'TRIANGLE', clue: 'Shape with three sides', emoji: '🔺' },
+          { word: 'CURLY', clue: 'Hair with lots of curls', emoji: '👩‍🦱' },
+          { word: 'STRAIGHT', clue: 'Hair that is not curly', emoji: '💇' },
+          { word: 'DIAMOND', clue: 'Shape like a kite', emoji: '🔷' }
+        ],
+        listening: [
+          {
+            prompt: "Listen: What is Alice's hair like?",
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "This is my new friend Alice. She has curly hair and blue eyes." }
+            ],
+            options: ['👩‍🦱 Curly hair', '💇 Straight hair', '👱‍♀️ Short blond hair'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: Which shape is described?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.95, line: "It doesn't have sides. It's smooth and round!" }
+            ],
+            options: ['🟧', '🔺', '⚪'],
+            ans: 2
+          }
+        ]
+      },
+      {
+        id: 'u11',
+        param: '11',
+        title: 'Unit 11: I like monkeys!',
+        subtitle: "The zoo, Adjectives & I like / I don't like",
+        icon: '🐒',
+        color: 'from-yellow-500 to-amber-600',
+        quiz: [
+          { q: 'I _____ monkeys. They are funny! 🐒', hint: 'Positive preference', emoji: '🐒', options: ['like', 'likes', 'am', 'has'], ans: 0 },
+          { q: "I _____ like snakes. 🐍", hint: 'Negative preference', emoji: '🐍', options: ["don't", "doesn't", "isn't", "am not"], ans: 0 },
+          { q: 'Giraffes are very _____! 🦒', hint: 'Opposite of short', emoji: '🦒', options: ['little', 'tall', 'short', 'round'], ans: 1 },
+          { q: 'Elephants are very _____! 🐘', hint: 'Opposite of little', emoji: '🐘', options: ['big', 'little', 'thin', 'curly'], ans: 0 },
+          { q: 'A colorful bird that can talk: _____ 🦜', hint: 'Red, blue, green bird', emoji: '🦜', options: ['seal', 'parrot', 'tiger', 'polar bear'], ans: 1 }
+        ],
+        words: [
+          { word: 'GIRAFFE', clue: 'Tall yellow and brown animal with a long neck', emoji: '🦒' },
+          { word: 'ELEPHANT', clue: 'Big gray animal with big ears', emoji: '🐘' },
+          { word: 'PARROT', clue: 'Colorful bird at the zoo', emoji: '🦜' },
+          { word: 'MONKEY', clue: 'Little brown animal that climbs trees', emoji: '🐒' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: Which animal does Billy like?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "I don't like elephants. They're big! I like monkeys. They're little!" }
+            ],
+            options: ['🐘', '🐒', '🦒'],
+            ans: 1
+          },
+          {
+            prompt: 'Listen to the riddle: What animal am I?',
+            dialogue: [
+              { speaker: 'A', pitch: 0.9, line: "I am yellow and brown. My neck is long and I am tall. I eat green leaves!" }
+            ],
+            options: ['🦒', '🐯', '🐻‍❄️'],
+            ans: 0
+          }
+        ]
+      },
+      {
+        id: 'u12',
+        param: '12',
+        title: 'Unit 12: Dinnertime!',
+        subtitle: 'Food, Drinks & Do you like...?',
+        icon: '🍲',
+        color: 'from-rose-500 to-red-600',
+        quiz: [
+          { q: 'Do you like yogurt? 🍨 (Yes)', hint: 'Short positive answer', emoji: '🍨', options: ['Yes, I do.', 'Yes, I am.', 'Yes, it is.', "No, I don't."], ans: 0 },
+          { q: 'Do you like carrots? 🥕 (No)', hint: 'Short negative answer', emoji: '🥕', options: ["No, I don't.", "No, it isn't.", "No, he doesn't.", "Yes, I do."], ans: 0 },
+          { q: '_____ do you like? — I like rice and fish. 🍚🐟', hint: 'Question word for things', emoji: '🍚', options: ['Where', 'What', 'Who', 'How old'], ans: 1 },
+          { q: 'Drink your _____ before school! 🥛', hint: 'White healthy drink', emoji: '🥛', options: ['bread', 'milk', 'meat', 'carrots'], ans: 1 },
+          { q: 'A warm sweet drink: _____ ☕🍫', hint: 'Hot drink made with chocolate', emoji: '☕', options: ['water', 'hot chocolate', 'juice', 'yogurt'], ans: 1 }
+        ],
+        words: [
+          { word: 'YOGURT', clue: 'Creamy food eaten with a spoon', emoji: '🍨' },
+          { word: 'CARROTS', clue: 'Crunchy orange vegetables', emoji: '🥕' },
+          { word: 'CHOCOLATE', clue: 'Sweet brown treat or hot drink', emoji: '🍫' },
+          { word: 'BREAD', clue: 'Used to make sandwiches', emoji: '🍞' }
+        ],
+        listening: [
+          {
+            prompt: 'Listen: What food does Billy like?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Do you like carrots, Billy?" },
+              { speaker: 'B', pitch: 0.9, line: "No, I don't! I like yogurt." }
+            ],
+            options: ['🍨 Yogurt', '🥕 Carrots'],
+            ans: 0
+          },
+          {
+            prompt: 'Listen: What is for breakfast before school?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.15, line: "Eat your eggs and drink your milk. Don't be late for school!" }
+            ],
+            options: ['🥚 + 🥛', '🍚 + 🐟', '🍞 + 🧃'],
+            ans: 0
+          }
+        ]
+      }
+    ];
+
+    // Wordless 4-Panel Story for Grand Challenge ("all") - Pure visual scenes + audio narration only
+    const STORY_PANELS = [
+      { num: 1, scene: '🛏️ 🪑 📓 ✏️ 🔵', label: 'Scene 1', narration: 'A little boy with curly brown hair is in his bedroom. On the table, there is a book, a pencil, and a blue ball.' },
+      { num: 2, scene: '👟 🎒 🚪 👩👋', label: 'Scene 2', narration: 'He puts on his shoes and takes his backpack. He goes out the front door, and his mom waves goodbye.' },
+      { num: 3, scene: '🏞️ 🛝 🌳 🐕 🔵', label: 'Scene 3', narration: 'At the park, he stands near the swing and seesaw. A little brown dog sits under a tree and looks at the blue ball.' },
+      { num: 4, scene: '⚽ 🐕 😊 🪑 🍎', label: 'Scene 4', narration: 'The boy plays with the dog and the ball. Then he sits on a bench with a big smile and eats a red apple.' }
+    ];
+
+    const STORY_QUIZ = [
+      { prompt: '🎧 Listen to the story: What color is the boy’s ball?', options: ['🔴 Red', '🔵 Blue', '🟡 Yellow'], ans: 1 },
+      { prompt: '🎧 Listen to the story: Where is the little brown dog?', options: ['🌳 Under a tree', '🛝 On the slide', '🍳 In the kitchen'], ans: 0 },
+      { prompt: '📚 Story Vocabulary: What fruit does the boy eat on the bench?', options: ['🍎 An apple', '🍍 A pineapple', '🍇 Grapes'], ans: 0 }
+    ];
+
+    // Beyond the Book ("extra") - Pure English cards & audio-only questions
+    const EXTRA_VOCAB = [
+      { en: 'backpack', def: 'School bag on your back', emoji: '🎒' },
+      { en: 'playground', def: 'Fun park area to play', emoji: '🛝' },
+      { en: 'snack', def: 'Small food between meals', emoji: '🥨' },
+      { en: 'pet', def: 'Animal friend at home', emoji: '🐢' },
+      { en: 'nap', def: 'Short sleep in the day', emoji: '😴' },
+      { en: 'Hurry up!', def: 'Be quick! Go fast!', emoji: '🏃💨' },
+      { en: 'Good job!', def: 'Well done! Great work!', emoji: '👏🌟' },
+      { en: 'Me too!', def: 'I feel the same!', emoji: '🙋‍♂️' },
+      { en: 'No way!', def: 'Wow! Really?!', emoji: '😲' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & FIREBASE REALTIME LEADERBOARD
+    // =========================================================================
+    let playerState = {
+      uid: crypto.randomUUID(),
+      name: '',
+      className: '',
+      avatar: '🦁',
+      totalScore: 0,
+      unitScores: {}
+    };
+
+    let activeLessonId = 'starter';
+    let activeActivity = 'game';
+    let slowSpeechMode = false;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let allPlayers = [];
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'family-friends-1-league';
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (currentUser) {
+          playerState.uid = currentUser.uid;
+          subscribeLeaderboard();
+        }
+      } catch (err) {
+        console.warn('Offline leaderboard fallback active:', err);
+      }
+    }
+
+    async function syncScoreToCloud() {
+      if (!db || !currentUser || !playerState.name) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', playerState.uid);
+        await setDoc(ref, {
+          uid: playerState.uid,
+          name: playerState.name,
+          className: playerState.className || '',
+          avatar: playerState.avatar,
+          totalScore: playerState.totalScore,
+          unitScores: playerState.unitScores,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('Cloud sync failed:', err);
+      }
+    }
+
+    function subscribeLeaderboard() {
+      if (!db || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+      onSnapshot(colRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push(d.data()));
+        allPlayers = list;
+        updateRankHUD();
+        if (!document.getElementById('view-leaderboard').classList.contains('hidden')) {
+          renderLeaderboard();
+        }
+      }, (err) => console.warn('Snapshot error:', err));
+    }
+
+    function getMergedPlayers() {
+      let list = [...allPlayers];
+      if (playerState.name) {
+        const idx = list.findIndex(p => p.uid === playerState.uid);
+        if (idx === -1) {
+          list.push({ ...playerState });
+        } else {
+          list[idx] = {
+            ...list[idx],
+            name: playerState.name,
+            className: playerState.className,
+            avatar: playerState.avatar,
+            totalScore: Math.max(list[idx].totalScore || 0, playerState.totalScore),
+            unitScores: { ...(list[idx].unitScores || {}), ...playerState.unitScores }
+          };
+        }
+      }
+      return list;
+    }
+
+    function updateRankHUD() {
+      const list = getMergedPlayers().sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+      const myIdx = list.findIndex(p => p.uid === playerState.uid);
+      if (myIdx !== -1) {
+        document.getElementById('header-rank-badge').textContent = `Rank: #${myIdx + 1} / ${list.length}`;
+        if (myIdx === 0 && list.length > 1) {
+          document.getElementById('motivation-title').textContent = '👑 You are #1 in the class!';
+          document.getElementById('motivation-sub').textContent = 'Keep scoring points to defend your crown!';
+        } else if (myIdx > 0) {
+          const ahead = list[myIdx - 1];
+          const diff = (ahead.totalScore || 0) - playerState.totalScore + 1;
+          document.getElementById('motivation-title').textContent = `Current Rank: #${myIdx + 1}`;
+          document.getElementById('motivation-sub').textContent = `Only ${diff} more pts to pass ${ahead.name}!`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. AUDIO ENGINE (Web Speech API + Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', dur = 0.14) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      playTone(523.25, 'triangle', 0.11);
+      setTimeout(() => playTone(659.25, 'triangle', 0.11), 85);
+      setTimeout(() => playTone(783.99, 'triangle', 0.2), 170);
+    }
+
+    function playWrongSound() {
+      playTone(210, 'sawtooth', 0.22);
+    }
+
+    window.speakLine = function(text, pitch = 1.0, forceSlow = null) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('Audio playback is not supported in this browser.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.pitch = pitch;
+        const isSlow = forceSlow !== null ? forceSlow : slowSpeechMode;
+        u.rate = isSlow ? 0.68 : 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+
+    window.playDialogueSequence = function(dialogueArr, forceSlow = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const isSlow = forceSlow !== null ? forceSlow : slowSpeechMode;
+      let idx = 0;
+      function nextLine() {
+        if (idx >= dialogueArr.length) return;
+        const item = dialogueArr[idx++];
+        const u = new SpeechSynthesisUtterance(item.line);
+        u.lang = 'en-US';
+        u.pitch = item.pitch || 1.0;
+        u.rate = isSlow ? 0.68 : 0.92;
+        u.onend = () => setTimeout(nextLine, 260);
+        window.speechSynthesis.speak(u);
+      }
+      nextLine();
+    };
+
+    function triggerConfetti() {
+      const colors = ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#06b6d4'];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece rounded-sm';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.3 + Math.random() * 1.1) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    // =========================================================================
+    // 4. SCORING, STREAK & DIRECT URL ROUTING
+    // =========================================================================
+    let currentStreak = 0;
+
+    function awardPoints(lessonId, basePts) {
+      currentStreak++;
+      const streakBonus = currentStreak >= 3 ? 5 : 0;
+      const earned = basePts + streakBonus;
+
+      playerState.totalScore += earned;
+      playerState.unitScores[lessonId] = (playerState.unitScores[lessonId] || 0) + earned;
+
+      document.getElementById('header-score').textContent = playerState.totalScore;
+      document.getElementById('header-streak').textContent = currentStreak;
+      const unitScoreEl = document.getElementById('lesson-my-score');
+      if (unitScoreEl) {
+        unitScoreEl.textContent = `${playerState.unitScores[lessonId] || 0} ⭐`;
+      }
+
+      syncScoreToCloud();
+      updateRankHUD();
+      return { earned, streakBonus };
+    }
+
+    function breakStreak() {
+      currentStreak = 0;
+      document.getElementById('header-streak').textContent = '0';
+    }
+
+    function getUnitDirectUrl(paramVal) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('unit', paramVal);
+      return url.toString();
+    }
+
+    window.copyLessonLink = function(paramVal) {
+      const link = getUnitDirectUrl(paramVal);
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Direct unit link copied! Share it with your class 🔗✅');
+    };
+
+    window.copyCurrentLessonLink = function() {
+      const paramVal = activeLessonId === 'all' ? 'all' : activeLessonId === 'extra' ? 'extra' : (LESSONS.find(l => l.id === activeLessonId)?.param || 'starter');
+      copyLessonLink(paramVal);
+    };
+
+    function resolveInitialUrlParam() {
+      const params = new URLSearchParams(window.location.search);
+      const u = (params.get('unit') || '').toLowerCase().trim();
+      if (!u) return null;
+      if (u === 'all') return 'all';
+      if (u === 'extra') return 'extra';
+      const found = LESSONS.find(l => l.param === u || l.id === u);
+      return found ? found.id : null;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & UNIT HUB CONTROLLER
+    // =========================================================================
+    function showView(viewId) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(viewId).classList.remove('hidden');
+
+      document.getElementById('bnav-home').className = viewId === 'view-home'
+        ? 'flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 font-black bg-indigo-50'
+        : 'flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold';
+      document.getElementById('bnav-all').className = (viewId === 'view-lesson' && activeLessonId === 'all')
+        ? 'flex flex-col items-center justify-center py-1 rounded-xl text-amber-600 font-black bg-amber-50'
+        : 'flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold';
+      document.getElementById('bnav-lb').className = viewId === 'view-leaderboard'
+        ? 'flex flex-col items-center justify-center py-1 rounded-xl text-orange-600 font-black bg-orange-50'
+        : 'flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold';
+    }
+
+    window.goHome = function() {
+      showView('view-home');
+      renderLessonsGrid();
+    };
+
+    window.openLeaderboard = function() {
+      showView('view-leaderboard');
+      renderLeaderboard();
+    };
+
+    window.openLesson = function(lessonId) {
+      activeLessonId = lessonId;
+      showView('view-lesson');
+
+      const hero = document.getElementById('lesson-hero-card');
+      const badge = document.getElementById('lesson-badge');
+      const title = document.getElementById('lesson-title');
+      const sub = document.getElementById('lesson-subtitle');
+      document.getElementById('lesson-my-score').textContent = `${playerState.unitScores[lessonId] || 0} ⭐`;
+
+      if (lessonId === 'all') {
+        hero.className = 'rounded-2xl p-4 text-white bg-gradient-to-r from-amber-500 to-orange-600 flex items-center justify-between';
+        badge.textContent = 'GRAND CHALLENGE';
+        title.textContent = 'All Units (Starter – Unit 12)';
+        sub.textContent = 'Full-Book Quiz + Mixed Hangman + Wordless Audio Story';
+      } else if (lessonId === 'extra') {
+        hero.className = 'rounded-2xl p-4 text-white bg-gradient-to-r from-teal-500 to-emerald-600 flex items-center justify-between';
+        badge.textContent = 'BEYOND THE BOOK';
+        title.textContent = 'Everyday English & Phrases';
+        sub.textContent = 'Daily expressions + Pure Audio Listening';
+      } else {
+        const u = LESSONS.find(l => l.id === lessonId);
+        hero.className = `rounded-2xl p-4 text-white bg-gradient-to-r ${u.color} flex items-center justify-between`;
+        badge.textContent = u.param === 'starter' ? 'STARTER UNIT' : `UNIT ${u.param}`;
+        title.textContent = u.title;
+        sub.textContent = u.subtitle;
+      }
+
+      switchLessonActivity('game');
+    };
+
+    window.switchLessonActivity = function(act) {
+      activeActivity = act;
+      document.querySelectorAll('.lesson-activity').forEach(el => el.classList.add('hidden'));
+      document.getElementById('activity-' + act).classList.remove('hidden');
+
+      ['game', 'hangman', 'listening'].forEach(k => {
+        const btn = document.getElementById('act-tab-' + k);
+        btn.className = k === act
+          ? 'py-2.5 px-2 rounded-xl text-xs font-black bg-white text-indigo-700 shadow-sm transition'
+          : 'py-2.5 px-2 rounded-xl text-xs font-black text-slate-600 transition';
+      });
+
+      if (act === 'game') startLessonQuiz(activeLessonId);
+      if (act === 'hangman') initLessonHangman(activeLessonId);
+      if (act === 'listening') renderLessonListening(activeLessonId);
+    };
+
+    function renderLessonsGrid() {
+      const grid = document.getElementById('lessons-grid');
+      grid.innerHTML = LESSONS.map(u => {
+        const myUnitPts = playerState.unitScores[u.id] || 0;
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${u.color} text-white flex items-center justify-center text-2xl shadow shrink-0">
+                  ${u.icon}
+                </div>
+                <div>
+                  <div class="font-black text-sm text-slate-800">${u.title}</div>
+                  <div class="text-[11px] text-slate-500 leading-snug mt-0.5">${u.subtitle}</div>
+                </div>
+              </div>
+              <span class="bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-xl shrink-0">
+                ${myUnitPts} ⭐
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="openLesson('${u.id}')" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs btn-3d">
+                Play Unit ▶️
+              </button>
+              <button onclick="copyLessonLink('${u.param}')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs" title="Copy direct unit link">
+                🔗 Link
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. ACTIVITY 1: UNIT QUIZ GAME (WITH SPEED & STREAK BONUSES)
+    // =========================================================================
+    let quizState = {
+      questions: [],
+      idx: 0,
+      sessionPts: 0,
+      questionStartTime: 0,
+      locked: false
+    };
+
+    function startLessonQuiz(lessonId) {
+      let pool = [];
+      if (lessonId === 'all') {
+        LESSONS.forEach(u => {
+          const rq = u.quiz[Math.floor(Math.random() * u.quiz.length)];
+          pool.push({ ...rq, badge: u.title });
+        });
+      } else if (lessonId === 'extra') {
+        pool = [
+          { q: 'Hurry up! 🏃💨', hint: 'What does this mean?', emoji: '⏰', options: ['Be quick!', 'Goodbye!', 'Go to sleep!', 'Sit down!'], ans: 0 },
+          { q: 'I have an apple for my _____. 🥨', hint: 'Small food between meals', emoji: '🍎', options: ['snack', 'window', 'ruler', 'bedroom'], ans: 0 },
+          { q: 'Put your books in your _____. 🎒', hint: 'School bag on your back', emoji: '🎒', options: ['backpack', 'nap', 'pet', 'seesaw'], ans: 0 },
+          { q: 'A: I like ice cream! — B: _____ 🙋', hint: 'I feel the same!', emoji: '🍦', options: ['Me too!', "No, it isn't.", 'Goodbye!', "Where's the ball?"], ans: 0 },
+          { q: 'Good job! 👏🌟', hint: 'When your friend does great work', emoji: '🏆', options: ['Well done!', "I'm sorry!", "I'm tired!", "I'm hungry!"], ans: 0 }
+        ];
+      } else {
+        const u = LESSONS.find(l => l.id === lessonId);
+        pool = u.quiz.map(q => ({ ...q, badge: u.title }));
+      }
+
+      quizState = {
+        questions: pool,
+        idx: 0,
+        sessionPts: 0,
+        questionStartTime: Date.now(),
+        locked: false
+      };
+      renderQuizStep();
+    }
+
+    function renderQuizStep() {
+      const box = document.getElementById('activity-game');
+      const total = quizState.questions.length;
+
+      if (quizState.idx >= total) {
+        triggerConfetti();
+        playWinSound();
+        box.innerHTML = `
+          <div class="text-center py-5 space-y-4">
+            <div class="text-6xl">🎉🏆</div>
+            <h3 class="text-xl font-black text-indigo-900">Unit Game Complete!</h3>
+            <p class="text-sm text-slate-600">Round Score: <span class="font-black text-amber-600 text-lg">+${quizState.sessionPts} ⭐</span></p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button onclick="switchLessonActivity('hangman')" class="px-4 py-3 rounded-2xl bg-rose-600 text-white font-black text-xs btn-3d">Next: Spelling & Hangman 🔤</button>
+              <button onclick="openLeaderboard()" class="px-4 py-3 rounded-2xl bg-amber-500 text-white font-black text-xs btn-3d">View Leaderboard 🏆</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = quizState.questions[quizState.idx];
+      quizState.locked = false;
+      quizState.questionStartTime = Date.now();
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-black bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">Question ${quizState.idx + 1} / ${total}</span>
+          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">⚡ Fast answer = +5 Bonus!</span>
+        </div>
+
+        <div class="bg-gradient-to-b from-indigo-50 to-white rounded-2xl p-5 text-center border border-indigo-100 mb-4">
+          <div class="text-5xl mb-3">${item.emoji}</div>
+          <div class="text-xl sm:text-2xl font-black text-slate-800 mb-2">${item.q}</div>
+          <div class="text-xs text-slate-500 font-bold">💡 Hint: ${item.hint}</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${item.options.map((opt, i) => `
+            <button onclick="submitQuizChoice(${i})" class="q-opt-btn p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white text-base font-extrabold text-slate-800 btn-3d">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="quiz-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-center text-xs sm:text-sm font-black"></div>
+      `;
+    }
+
+    window.submitQuizChoice = function(chosenIdx) {
+      if (quizState.locked) return;
+      quizState.locked = true;
+
+      const item = quizState.questions[quizState.idx];
+      const elapsedSec = (Date.now() - quizState.questionStartTime) / 1000;
+      const speedBonus = elapsedSec <= 5 ? 5 : 0;
+
+      const btns = document.querySelectorAll('.q-opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+        else if (i === chosenIdx) b.classList.add('border-rose-500', 'bg-rose-100', 'text-rose-950');
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      if (chosenIdx === item.ans) {
+        playWinSound();
+        triggerConfetti();
+        const res = awardPoints(activeLessonId, 15 + speedBonus);
+        quizState.sessionPts += res.earned;
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-center text-xs sm:text-sm font-black bg-emerald-100 text-emerald-900';
+        fb.innerHTML = `Awesome! +${res.earned} pts ${speedBonus ? '(Includes Speed Bonus ⚡)' : ''} 🌟<br>
+          <button onclick="nextQuizStep()" class="mt-2.5 px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">Next Question ➡️</button>`;
+      } else {
+        playWrongSound();
+        breakStreak();
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-center text-xs sm:text-sm font-black bg-rose-100 text-rose-900';
+        fb.innerHTML = `Correct answer: <span class="underline">${item.options[item.ans]}</span><br>
+          <button onclick="nextQuizStep()" class="mt-2.5 px-5 py-2 rounded-xl bg-slate-700 text-white text-xs font-black">Next Question ➡️</button>`;
+      }
+    };
+
+    window.nextQuizStep = function() {
+      quizState.idx++;
+      renderQuizStep();
+    };
+
+    // =========================================================================
+    // 7. ACTIVITY 2: SPELLING & HANGMAN
+    // =========================================================================
+    let hm = { word: '', clue: '', emoji: '', guessed: new Set(), lives: 6, over: false };
+
+    function initLessonHangman(lessonId) {
+      let pool = [];
+      if (lessonId === 'all') {
+        LESSONS.forEach(u => pool.push(...u.words));
+      } else if (lessonId === 'extra') {
+        pool = [
+          { word: 'BACKPACK', clue: 'School bag worn on your back', emoji: '🎒' },
+          { word: 'PLAYGROUND', clue: 'Fun outdoor area with swings and slides', emoji: '🛝' },
+          { word: 'SNACK', clue: 'Small food between meals', emoji: '🥨' },
+          { word: 'TURTLE', clue: 'Slow green pet with a shell', emoji: '🐢' }
+        ];
+      } else {
+        pool = LESSONS.find(l => l.id === lessonId).words;
+      }
+
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      hm = { word: pick.word.toUpperCase(), clue: pick.clue, emoji: pick.emoji, guessed: new Set(), lives: 6, over: false };
+      renderLessonHangman();
+    }
+
+    window.restartLessonHangman = function() {
+      initLessonHangman(activeLessonId);
+    };
+
+    window.pronounceHangman = function() {
+      speakLine(hm.word.toLowerCase(), 1.0, true);
+    };
+
+    function renderLessonHangman() {
+      const box = document.getElementById('activity-hangman');
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      const slotsHtml = hm.word.split('').map(ch => {
+        const show = hm.guessed.has(ch) || hm.over;
+        return `<span class="w-9 h-11 sm:w-11 sm:h-12 rounded-xl border-b-4 ${show ? 'bg-indigo-100 border-indigo-500 text-indigo-950' : 'bg-white border-slate-300 text-transparent'} flex items-center justify-center text-xl font-black shadow-sm">${show ? ch : '_'}</span>`;
+      }).join('');
+
+      const kbHtml = letters.map(l => {
+        const used = hm.guessed.has(l);
+        const good = hm.word.includes(l);
+        let cls = 'bg-white border-slate-200 text-slate-800 hover:bg-indigo-50';
+        if (used && good) cls = 'bg-emerald-500 border-emerald-600 text-white';
+        if (used && !good) cls = 'bg-rose-200 border-rose-300 text-rose-700 opacity-50';
+        return `<button onclick="guessHmChar('${l}')" ${used || hm.over ? 'disabled' : ''} class="py-2.5 rounded-xl border-2 font-black text-sm transition ${cls}">${l}</button>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-black text-rose-600">🔤 Spelling & Hangman</h3>
+          <span class="text-xs font-extrabold text-slate-500">Lives: ${hm.lives}/6</span>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 text-center border border-slate-200 mb-4">
+          <div class="text-2xl tracking-widest mb-2">${'❤️'.repeat(hm.lives) + '🤍'.repeat(6 - hm.lives)}</div>
+          <div class="text-5xl my-2">${hm.emoji}</div>
+          <div class="flex items-center justify-center gap-2 mb-3 flex-wrap">
+            <span class="text-sm font-extrabold text-slate-700">Clue: ${hm.clue}</span>
+            <button onclick="pronounceHangman()" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 text-xs font-black">🔊 Hear Word</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5 my-3">${slotsHtml}</div>
+        </div>
+
+        <div class="grid grid-cols-7 sm:grid-cols-9 gap-1.5">${kbHtml}</div>
+
+        <div id="hm-lesson-banner" class="${hm.over ? '' : 'hidden'} mt-4 p-4 rounded-2xl text-center text-sm font-black ${hm.lives > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+          ${hm.lives > 0
+            ? `🎉 Great job! You spelled <span class="underline">${hm.word}</span>! (+20 pts)<br><button onclick="restartLessonHangman()" class="mt-2 px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">Next Word 🔄</button>`
+            : `Out of lives! Correct spelling: <span class="underline">${hm.word}</span><br><button onclick="restartLessonHangman()" class="mt-2 px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-black">Try Another Word 🔄</button>`
+          }
+        </div>
+      `;
+    }
+
+    window.guessHmChar = function(ch) {
+      if (hm.over || hm.guessed.has(ch)) return;
+      hm.guessed.add(ch);
+      if (hm.word.includes(ch)) {
+        playTone(620, 'sine', 0.1);
+        if (hm.word.split('').every(c => hm.guessed.has(c))) {
+          hm.over = true;
+          playWinSound();
+          triggerConfetti();
+          awardPoints(activeLessonId, 20);
+          pronounceHangman();
+        }
+      } else {
+        hm.lives--;
+        playWrongSound();
+        if (hm.lives <= 0) {
+          hm.over = true;
+          breakStreak();
+          pronounceHangman();
+        }
+      }
+      renderLessonHangman();
+    };
+
+    // =========================================================================
+    // 8. ACTIVITY 3: PURE AUDIO LISTENING (ZERO ENGLISH TEXT TRANSCRIPTS!)
+    // =========================================================================
+    const answeredAudioKeys = new Set();
+
+    window.toggleSlowAudio = function() {
+      slowSpeechMode = !slowSpeechMode;
+      renderLessonListening(activeLessonId);
+    };
+
+    function renderLessonListening(lessonId) {
+      const box = document.getElementById('activity-listening');
+
+      // Case 1: Grand Challenge ("all") -> Wordless 4-Panel Picture Story + Audio Narration
+      if (lessonId === 'all') {
+        box.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <span class="bg-emerald-100 text-emerald-800 text-[11px] font-black px-2.5 py-0.5 rounded-full">WORDLESS STORY</span>
+                <h3 class="text-base font-black text-slate-800 mt-1">🖼️ Listen to the Story & Look at the Pictures</h3>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="playFullWordlessStory()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-black btn-3d audio-pulse">
+                  🔊 Play Full Story
+                </button>
+                <button onclick="toggleSlowAudio()" class="px-3 py-2 rounded-2xl ${slowSpeechMode ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'} text-xs font-black">
+                  🐢 ${slowSpeechMode ? 'Slow: ON' : 'Slow Speed'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 Visual Panels with ZERO text -->
+            <div class="grid grid-cols-2 gap-3">
+              ${STORY_PANELS.map((p, idx) => `
+                <button onclick="playStoryPanel(${idx})" class="bg-gradient-to-br from-emerald-50 to-teal-50 hover:from-emerald-100 rounded-3xl p-4 border-2 border-emerald-200 text-center transition btn-3d">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">${p.label}</span>
+                    <span class="text-base">🔊</span>
+                  </div>
+                  <div class="text-3xl sm:text-4xl py-4 bg-white rounded-2xl border border-emerald-100 tracking-wide">${p.scene}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Comprehension & Vocabulary Questions (No English transcript) -->
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <h4 class="text-sm font-black text-emerald-900">🎯 Story Listening & Vocabulary Questions:</h4>
+              ${STORY_QUIZ.map((sq, qIdx) => renderPureAudioQuestionCard('story', qIdx, sq.prompt, sq.options, sq.ans, null)).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Case 2: Beyond the Book ("extra") -> Everyday Vocabulary Flashcards + Audio-Only Quiz
+      if (lessonId === 'extra') {
+        const extraQuestions = [
+          {
+            prompt: '🎧 Listen to the dialogue: What two things must Sam grab?',
+            dialogue: [
+              { speaker: 'A', pitch: 1.25, line: "Hurry up, Sam! Grab your backpack and a snack. Let's go to the playground!" },
+              { speaker: 'B', pitch: 0.9, line: "OK! I have my pet turtle in a small box." }
+            ],
+            options: ['🎒 Backpack & 🥨 Snack', '📏 Ruler & ✏️ Pencil', '👟 Shoes & 🧢 Hat'],
+            ans: 0
+          },
+          {
+            prompt: '🎧 Listen carefully: What pet does Sam have in the box?',
+            dialogue: [
+              { speaker: 'B', pitch: 0.9, line: "I have my pet turtle in a small box." }
+            ],
+            options: ['🐢 Turtle', '🐈 Cat', '🦜 Parrot'],
+            ans: 0
+          }
+        ];
+
+        box.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-teal-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-black text-teal-800">🌟 Everyday English Audio Cards</h3>
+              <button onclick="toggleSlowAudio()" class="px-3 py-1.5 rounded-xl ${slowSpeechMode ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'} text-xs font-black">
+                🐢 ${slowSpeechMode ? 'Slow: ON' : 'Slow'}
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${EXTRA_VOCAB.map(v => `
+                <button onclick="speakLine('${v.en.replace(/'/g, "\\'")}', 1.05)" class="bg-teal-50/70 hover:bg-teal-100 border border-teal-200 rounded-2xl p-3 text-center btn-3d">
+                  <div class="text-2xl mb-1">${v.emoji}</div>
+                  <div class="font-black text-xs text-teal-900">${v.en}</div>
+                  <div class="text-[10px] font-bold text-slate-500 mt-0.5">${v.def}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <h4 class="text-sm font-black text-teal-900">🎧 Audio-Only Listening Challenge:</h4>
+              ${extraQuestions.map((eq, i) => renderPureAudioQuestionCard('extra', i, eq.prompt, eq.options, eq.ans, eq.dialogue)).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Case 3: Individual Unit (Starter .. Unit 12) -> Pure Audio Dialogue Listening (ZERO English text transcript)
+      const u = LESSONS.find(l => l.id === lessonId);
+      box.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="bg-sky-100 text-sky-800 text-[11px] font-black px-2.5 py-0.5 rounded-full">AUDIO ONLY • NO TRANSCRIPT</span>
+              <h3 class="text-base font-black text-slate-800 mt-1">🎧 Listen & Tap the Right Picture</h3>
+            </div>
+            <button onclick="toggleSlowAudio()" class="px-3 py-2 rounded-2xl ${slowSpeechMode ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'} text-xs font-black">
+              🐢 ${slowSpeechMode ? 'Slow: ON' : 'Slow Speed'}
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${u.listening.map((item, idx) => renderPureAudioQuestionCard(u.id, idx, item.prompt, item.options, item.ans, item.dialogue)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    const audioPayloads = {};
+
+    function renderPureAudioQuestionCard(scope, idx, promptText, options, correctIdx, dialogueArr) {
+      const key = `${scope}-${idx}`;
+      if (dialogueArr) audioPayloads[key] = dialogueArr;
+
+      return `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm font-black text-slate-800">${promptText}</p>
+            ${dialogueArr ? `
+              <button onclick="triggerAudioPayload('${key}')" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shrink-0 btn-3d audio-pulse">
+                🔊 Play Audio
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            ${options.map((opt, oIdx) => `
+              <button id="aud-${key}-${oIdx}" onclick="submitPureAudioAnswer('${key}', ${oIdx}, ${correctIdx})" class="px-4 py-3 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 text-left text-xs sm:text-sm font-extrabold text-slate-800 transition btn-3d">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.triggerAudioPayload = function(key) {
+      if (audioPayloads[key]) {
+        playDialogueSequence(audioPayloads[key]);
+      }
+    };
+
+    window.playStoryPanel = function(idx) {
+      speakLine(STORY_PANELS[idx].narration, 1.0);
+    };
+
+    window.playFullWordlessStory = function() {
+      const seq = STORY_PANELS.map(p => ({ pitch: 1.0, line: p.narration }));
+      playDialogueSequence(seq);
+    };
+
+    window.submitPureAudioAnswer = function(key, chosenIdx, correctIdx) {
+      if (answeredAudioKeys.has(key)) return;
+      answeredAudioKeys.add(key);
+
+      const chosenBtn = document.getElementById(`aud-${key}-${chosenIdx}`);
+      const rightBtn = document.getElementById(`aud-${key}-${correctIdx}`);
+
+      if (chosenIdx === correctIdx) {
+        chosenBtn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+        playWinSound();
+        triggerConfetti();
+        const res = awardPoints(activeLessonId, 20);
+        showToast(`Great listening! +${res.earned} pts 🎧⭐`);
+      } else {
+        chosenBtn.classList.add('border-rose-500', 'bg-rose-100', 'text-rose-950');
+        rightBtn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+        playWrongSound();
+        breakStreak();
+        showToast('Listen again! The green option was correct 💡');
+      }
+    };
+
+    // =========================================================================
+    // 9. COMPETITIVE LEADERBOARD RENDERER
+    // =========================================================================
+    function populateLeaderboardFilter() {
+      const sel = document.getElementById('lb-filter-select');
+      const optAll = document.createElement('option');
+      optAll.value = 'all';
+      optAll.textContent = '🗺️ Grand Challenge (All Units)';
+      sel.appendChild(optAll);
+
+      LESSONS.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.id;
+        opt.textContent = `📚 ${u.title}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.renderLeaderboard = function() {
+      const filterVal = document.getElementById('lb-filter-select').value;
+      const merged = getMergedPlayers();
+
+      const ranked = merged.map(p => {
+        const sc = filterVal === 'total'
+          ? (p.totalScore || 0)
+          : ((p.unitScores && p.unitScores[filterVal]) || 0);
+        return { ...p, displayScore: sc };
+      }).sort((a, b) => b.displayScore - a.displayScore);
+
+      // Rival box
+      const rivalBox = document.getElementById('lb-rival-box');
+      const myRankIdx = ranked.findIndex(p => p.uid === playerState.uid);
+      if (myRankIdx === 0) {
+        rivalBox.innerHTML = `👑 Congrats! You are <strong>#1</strong> on this leaderboard! (${ranked[0].displayScore} pts)`;
+      } else if (myRankIdx > 0) {
+        const target = ranked[myRankIdx - 1];
+        const gap = target.displayScore - ranked[myRankIdx].displayScore + 1;
+        rivalBox.innerHTML = `🔥 Your Rank: <strong>#${myRankIdx + 1}</strong> — Only <strong>${gap} pts</strong> needed to beat <strong>${escapeHtml(target.name)}</strong>!`;
+      } else {
+        rivalBox.innerHTML = `🎯 Start playing to climb the class Leaderboard!`;
+      }
+
+      // Top 3 Podium
+      const podiumEl = document.getElementById('lb-podium');
+      const top3 = [ranked[1], ranked[0], ranked[2]];
+      const podiumMeta = [
+        { rank: 2, medal: '🥈', height: 'h-24', bg: 'bg-slate-100 border-slate-300' },
+        { rank: 1, medal: '🥇', height: 'h-32', bg: 'bg-amber-100 border-amber-400' },
+        { rank: 3, medal: '🥉', height: 'h-20', bg: 'bg-orange-100 border-orange-300' }
+      ];
+
+      podiumEl.innerHTML = top3.map((p, i) => {
+        const meta = podiumMeta[i];
+        if (!p) {
+          return `<div class="text-center opacity-40"><div class="text-2xl mb-1">${meta.medal}</div><div class="${meta.height} rounded-t-2xl border-2 border-dashed border-slate-300 flex items-center justify-center text-xs font-bold text-slate-400">Open</div></div>`;
+        }
+        return `
+          <div class="text-center">
+            <div class="text-3xl mb-0.5">${p.avatar || '🦁'}</div>
+            <div class="text-xs font-black text-slate-800 truncate px-1">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-black text-amber-700 mb-1">${p.displayScore} ⭐</div>
+            <div class="${meta.height} ${meta.bg} border-t-4 rounded-t-2xl flex flex-col items-center justify-center shadow-sm">
+              <span class="text-2xl">${meta.medal}</span>
+              <span class="text-xs font-black text-slate-700">#${meta.rank}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Full list
+      const listEl = document.getElementById('lb-list');
+      if (ranked.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-bold">No scores recorded yet. Be the first!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = ranked.map((p, idx) => {
+        const isMe = p.uid === playerState.uid;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl border ${isMe ? 'bg-indigo-50 border-indigo-400 ring-2 ring-indigo-200' : 'bg-slate-50/70 border-slate-100'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full ${idx < 3 ? 'bg-amber-400 text-white' : 'bg-slate-200 text-slate-700'} font-black text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="text-2xl">${p.avatar || '🦁'}</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
+                  <span>${escapeHtml(p.name)}</span>
+                  ${isMe ? '<span class="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-full">YOU</span>' : ''}
+                </div>
+                ${p.className ? `<div class="text-[10px] text-slate-400 font-bold">${escapeHtml(p.className)}</div>` : ''}
+              </div>
+            </div>
+            <div class="bg-amber-100 text-amber-950 px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm shrink-0">
+              ${p.displayScore} ⭐
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // =========================================================================
+    // 10. PROFILE MODAL & APP STARTUP
+    // =========================================================================
+    document.querySelectorAll('.avatar-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.avatar-btn').forEach(b => b.className = 'avatar-btn text-2xl p-2 rounded-2xl bg-slate-100');
+        btn.className = 'avatar-btn text-2xl p-2 rounded-2xl bg-amber-100 ring-2 ring-amber-500';
+        playerState.avatar = btn.dataset.avatar;
+      });
+    });
+
+    const initialUnitFromUrl = resolveInitialUrlParam();
+    if (initialUnitFromUrl) {
+      const uObj = LESSONS.find(l => l.id === initialUnitFromUrl);
+      const label = initialUnitFromUrl === 'all' ? 'Grand Challenge (All Units)' : initialUnitFromUrl === 'extra' ? 'Beyond the Book' : (uObj?.title || '');
+      document.getElementById('welcome-target-hint').textContent = `Direct link opened for "${label}"! Enter your name to start:`;
+    }
+
+    document.getElementById('start-game-btn').addEventListener('click', () => {
+      const nameVal = document.getElementById('player-name-input').value.trim();
+      if (!nameVal) {
+        showToast('Please enter your name first 😊');
+        return;
+      }
+      playerState.name = nameVal;
+      playerState.className = document.getElementById('player-class-input').value.trim();
+
+      document.getElementById('header-name').textContent = playerState.name;
+      document.getElementById('header-avatar').textContent = playerState.avatar;
+      document.getElementById('welcome-modal').classList.add('hidden');
+
+      playWinSound();
+      syncScoreToCloud();
+      updateRankHUD();
+
+      if (initialUnitFromUrl) {
+        openLesson(initialUnitFromUrl);
+      } else {
+        goHome();
+      }
+    });
+
+    document.getElementById('edit-profile-btn').addEventListener('click', () => {
+      document.getElementById('player-name-input').value = playerState.name;
+      document.getElementById('player-class-input').value = playerState.className;
+      document.getElementById('welcome-modal').classList.remove('hidden');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLessonsGrid();
+      populateLeaderboardFilter();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
